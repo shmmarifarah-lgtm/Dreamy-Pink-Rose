@@ -1,0 +1,128 @@
+from ursina import *
+import random
+import math
+
+app = Ursina()
+
+window.title = "December Candy Wonderland"
+window.color = color.rgb(8, 12, 35)
+window.borderless = False
+
+camera.position = (0, 0, -12)
+camera.rotation = (0, 0, 0)
+camera.fov = 65
+
+# Snowy floor
+floor = Entity(
+    model='plane',
+    scale=40,
+    position=(0, -3, 0),
+    color=color.rgb(190, 220, 255)
+)
+
+# Main candy group
+candy = Entity(position=(0, 0, 0))
+
+# White peppermint candy
+Entity(
+    parent=candy,
+    model='sphere',
+    scale=(3, 3, 0.65),
+    color=color.white
+)
+
+# Red spiral decorations
+for i in range(100):
+    angle = i * 0.22
+    radius = 0.15 + i * 0.009
+
+    x = math.cos(angle) * radius
+    y = math.sin(angle) * radius
+
+    Entity(
+        parent=candy,
+        model='sphere',
+        position=(x, y, 0.34),
+        scale=0.09,
+        color=color.rgb(235, 35, 75)
+    )
+
+# Candy stick
+Entity(
+    parent=candy,
+    model='cylinder',
+    position=(0, -2.1, 0),
+    scale=(0.22, 2.5, 0.22),
+    color=color.rgb(255, 210, 220)
+)
+
+# Red candy stripes on stick
+for i in range(7):
+    Entity(
+        parent=candy,
+        model='sphere',
+        position=(0, -1.2 - i * 0.28, 0.13),
+        scale=(0.25, 0.09, 0.12),
+        color=color.red
+    )
+
+# Snow particles
+snow = []
+
+for i in range(160):
+    flake = Entity(
+        model='sphere',
+        position=(
+            random.uniform(-9, 9),
+            random.uniform(-5, 7),
+            random.uniform(-2, 5)
+        ),
+        scale=random.uniform(0.025, 0.07),
+        color=color.white
+    )
+    snow.append(flake)
+
+# Stars
+for i in range(35):
+    Entity(
+        model='sphere',
+        position=(
+            random.uniform(-9, 9),
+            random.uniform(-2, 7),
+            2
+        ),
+        scale=0.06,
+        color=color.yellow
+    )
+
+# Title
+title = Text(
+    text="HELLO DECEMBER",
+    origin=(0, 0),
+    position=(0, 0.42),
+    scale=2,
+    color=color.rgb(255, 190, 220)
+)
+
+subtitle = Text(
+    text="A SWEET WINTER DREAM",
+    origin=(0, 0),
+    position=(0, 0.34),
+    scale=1,
+    color=color.white
+)
+
+# Animation
+def update():
+    candy.rotation_y += 35 * time.dt
+    candy.rotation_z = math.sin(time.time()) * 8
+
+    for flake in snow:
+        flake.y -= 2 * time.dt
+        flake.x += math.sin(time.time() + flake.z) * 0.3 * time.dt
+
+        if flake.y < -5:
+            flake.y = 7
+            flake.x = random.uniform(-9, 9)
+
+app.run()
